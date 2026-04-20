@@ -1,0 +1,989 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>VenomFit — Unleash Your Inner Beast</title>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;600;700;800;900&family=Barlow:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+    :root {
+      --yellow: #f5c800;
+      --black: #050505;
+      --dark: #0d0d0d;
+      --dark2: #111111;
+      --dark3: #181818;
+      --grey: #2a2a2a;
+      --text-muted: #888;
+      --text-light: #ccc;
+      --white: #ffffff;
+      --font-display: 'Barlow Condensed', sans-serif;
+      --font-body: 'Barlow', sans-serif;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--black);
+      color: var(--white);
+      font-family: var(--font-body);
+      overflow-x: hidden;
+    }
+
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+      pointer-events: none;
+      z-index: 9999;
+      opacity: 0.5;
+    }
+
+    /* ─── NAVBAR ─── */
+    nav {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 22px 64px;
+      transition: background 0.4s, padding 0.4s;
+    }
+
+    nav.scrolled {
+      background: rgba(5,5,5,0.96);
+      backdrop-filter: blur(14px);
+      padding: 14px 64px;
+      border-bottom: 1px solid rgba(245,200,0,0.1);
+    }
+
+    .nav-logo {
+      font-family: var(--font-display);
+      font-weight: 900;
+      font-size: 1.5rem;
+      letter-spacing: 0.06em;
+      color: var(--yellow);
+      text-decoration: none;
+      text-transform: uppercase;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 44px;
+      list-style: none;
+    }
+
+    .nav-links a {
+      color: var(--text-light);
+      text-decoration: none;
+      font-family: var(--font-display);
+      font-weight: 600;
+      font-size: 0.82rem;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      transition: color 0.2s;
+    }
+
+    .nav-links a:hover { color: var(--yellow); }
+
+    .btn-nav {
+      background: transparent;
+      border: 1.5px solid var(--yellow);
+      color: var(--yellow) !important;
+      padding: 9px 22px;
+      font-size: 0.78rem !important;
+      transition: background 0.2s, color 0.2s !important;
+    }
+
+    .btn-nav:hover {
+      background: var(--yellow) !important;
+      color: var(--black) !important;
+    }
+
+    .hamburger {
+      display: none;
+      flex-direction: column;
+      gap: 5px;
+      cursor: pointer;
+      background: none;
+      border: none;
+      padding: 4px;
+    }
+
+    .hamburger span {
+      display: block;
+      width: 26px;
+      height: 2px;
+      background: var(--yellow);
+      transition: all 0.3s;
+    }
+
+    /* ─── HERO ─── */
+    #hero {
+      position: relative;
+      min-height: 100vh;
+      display: flex;
+      align-items: flex-end;
+      padding: 0 64px 110px;
+      overflow: hidden;
+    }
+
+    .hero-bg {
+      position: absolute;
+      inset: 0;
+      background:
+        linear-gradient(110deg, rgba(5,5,5,0.98) 0%, rgba(5,5,5,0.80) 42%, rgba(5,5,5,0.28) 68%, rgba(5,5,5,0.72) 100%),
+        radial-gradient(ellipse at 78% 55%, rgba(245,200,0,0.055) 0%, transparent 58%);
+      background-color: #090909;
+    }
+
+    .hero-grid-lines {
+      position: absolute;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(245,200,0,0.035) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(245,200,0,0.035) 1px, transparent 1px);
+      background-size: 80px 80px;
+      mask-image: linear-gradient(180deg, transparent 0%, rgba(0,0,0,0.5) 55%, transparent 100%);
+    }
+
+    .hero-content {
+      position: relative;
+      z-index: 2;
+      max-width: 680px;
+    }
+
+    .hero-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      font-family: var(--font-display);
+      font-size: 0.72rem;
+      letter-spacing: 0.34em;
+      text-transform: uppercase;
+      color: var(--yellow);
+      margin-bottom: 26px;
+      opacity: 0;
+      animation: fadeUp 0.8s ease 0.2s forwards;
+    }
+
+    .hero-tag::before {
+      content: '';
+      width: 32px;
+      height: 1.5px;
+      background: var(--yellow);
+    }
+
+    .hero-headline {
+      font-family: var(--font-display);
+      font-weight: 900;
+      font-size: clamp(4rem, 9.5vw, 8.5rem);
+      line-height: 0.91;
+      text-transform: uppercase;
+      color: var(--yellow);
+      letter-spacing: -0.01em;
+      margin-bottom: 30px;
+      opacity: 0;
+      animation: fadeUp 0.9s ease 0.4s forwards;
+    }
+
+    .hero-headline span {
+      color: var(--white);
+      -webkit-text-stroke: 1px rgba(255,255,255,0.6);
+    }
+
+    .hero-sub {
+      font-size: 1rem;
+      line-height: 1.75;
+      color: var(--text-light);
+      max-width: 400px;
+      margin-bottom: 46px;
+      opacity: 0;
+      animation: fadeUp 0.9s ease 0.6s forwards;
+    }
+
+    .hero-buttons {
+      display: flex;
+      gap: 16px;
+      flex-wrap: wrap;
+      opacity: 0;
+      animation: fadeUp 0.9s ease 0.8s forwards;
+    }
+
+    .btn-primary {
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: 0.82rem;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      padding: 16px 38px;
+      background: var(--yellow);
+      color: var(--black);
+      border: none;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-block;
+      position: relative;
+      overflow: hidden;
+      transition: transform 0.2s, box-shadow 0.2s;
+      clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 12px 100%, 0 calc(100% - 12px));
+    }
+
+    .btn-primary::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: rgba(255,255,255,0.18);
+      transform: translateX(-100%);
+      transition: transform 0.3s;
+    }
+
+    .btn-primary:hover::before { transform: translateX(0); }
+    .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 14px 44px rgba(245,200,0,0.28); }
+
+    .btn-secondary {
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: 0.82rem;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      padding: 15px 38px;
+      background: transparent;
+      color: var(--white);
+      border: 1.5px solid rgba(255,255,255,0.25);
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-block;
+      transition: border-color 0.2s, color 0.2s, transform 0.2s;
+      clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 12px 100%, 0 calc(100% - 12px));
+    }
+
+    .btn-secondary:hover {
+      border-color: var(--yellow);
+      color: var(--yellow);
+      transform: translateY(-2px);
+    }
+
+    .hero-stats {
+      position: absolute;
+      right: 64px;
+      top: 50%;
+      transform: translateY(-50%);
+      display: flex;
+      flex-direction: column;
+      gap: 36px;
+      z-index: 2;
+      opacity: 0;
+      animation: fadeIn 1s ease 1s forwards;
+    }
+
+    .stat-item { text-align: right; }
+
+    .stat-num {
+      font-family: var(--font-display);
+      font-weight: 900;
+      font-size: 2.2rem;
+      color: var(--yellow);
+      line-height: 1;
+    }
+
+    .stat-label {
+      font-size: 0.68rem;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+
+    .hero-scroll {
+      position: absolute;
+      bottom: 38px;
+      right: 64px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      opacity: 0;
+      animation: fadeIn 1s ease 1.4s forwards;
+    }
+
+    .scroll-line {
+      width: 1px;
+      height: 60px;
+      background: linear-gradient(to bottom, var(--yellow), transparent);
+      animation: scrollPulse 2s ease infinite;
+    }
+
+    .scroll-label {
+      font-family: var(--font-display);
+      font-size: 0.62rem;
+      letter-spacing: 0.32em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      writing-mode: vertical-rl;
+    }
+
+    /* ─── MARQUEE ─── */
+    .marquee-wrap {
+      overflow: hidden;
+      background: var(--yellow);
+      padding: 18px 0;
+    }
+
+    .marquee-track {
+      display: flex;
+      animation: marquee 22s linear infinite;
+      white-space: nowrap;
+    }
+
+    .marquee-item {
+      font-family: var(--font-display);
+      font-weight: 900;
+      font-size: 0.95rem;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: var(--black);
+      padding: 0 38px;
+      flex-shrink: 0;
+    }
+
+    .marquee-dot { color: rgba(0,0,0,0.28); }
+
+    /* ─── SECTION COMMONS ─── */
+    .section-eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      font-family: var(--font-display);
+      font-size: 0.7rem;
+      letter-spacing: 0.38em;
+      text-transform: uppercase;
+      color: var(--yellow);
+      margin-bottom: 18px;
+    }
+
+    .section-eyebrow::before {
+      content: '';
+      width: 26px;
+      height: 1.5px;
+      background: var(--yellow);
+    }
+
+    .section-title {
+      font-family: var(--font-display);
+      font-weight: 900;
+      font-size: clamp(2.6rem, 5.5vw, 4.4rem);
+      text-transform: uppercase;
+      line-height: 0.93;
+      letter-spacing: -0.01em;
+    }
+
+    .section-title .outline {
+      -webkit-text-stroke: 1.5px var(--yellow);
+      color: transparent;
+    }
+
+    .divider {
+      width: 100%;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(245,200,0,0.18), transparent);
+    }
+
+    /* ─── COMMUNITY SECTION ─── */
+    #community {
+      position: relative;
+      padding: 140px 64px;
+      overflow: hidden;
+      background: var(--dark);
+    }
+
+    /* Three large background words */
+    .community-bg-words {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    .bg-word {
+      font-family: var(--font-display);
+      font-weight: 900;
+      text-transform: uppercase;
+      color: transparent;
+      -webkit-text-stroke: 1px rgba(245,200,0,0.07);
+      white-space: nowrap;
+      line-height: 1;
+      user-select: none;
+    }
+
+    .bg-word-1 {
+      font-size: clamp(6rem, 18vw, 16rem);
+      transform: translateX(-2%);
+      opacity: 0.9;
+    }
+
+    .bg-word-2 {
+      font-size: clamp(6rem, 18vw, 16rem);
+      transform: translateX(12%);
+      opacity: 0.9;
+      align-self: flex-end;
+    }
+
+    .bg-word-3 {
+      font-size: clamp(6rem, 18vw, 16rem);
+      transform: translateX(-5%);
+      opacity: 0.9;
+    }
+
+    .community-inner {
+      position: relative;
+      z-index: 2;
+      max-width: 780px;
+      margin: 0 auto;
+      text-align: center;
+    }
+
+    .community-inner .section-eyebrow {
+      justify-content: center;
+    }
+
+    .community-inner .section-title {
+      margin-bottom: 36px;
+    }
+
+    .community-body {
+      font-size: 1.1rem;
+      line-height: 1.85;
+      color: var(--text-light);
+      max-width: 560px;
+      margin: 0 auto 18px;
+    }
+
+    .community-body strong {
+      color: var(--white);
+      font-weight: 600;
+    }
+
+    .community-rule {
+      width: 40px;
+      height: 2px;
+      background: var(--yellow);
+      margin: 32px auto;
+    }
+
+    .community-cta {
+      margin-top: 44px;
+    }
+
+    /* ─── SESSIONS SECTION ─── */
+    #sessions {
+      background: var(--black);
+      padding: 0;
+      overflow: hidden;
+    }
+
+    .sessions-split {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      min-height: 85vh;
+    }
+
+    .sessions-image-side {
+      position: relative;
+      overflow: hidden;
+    }
+
+    .sessions-image-side img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center 20%;
+      display: block;
+      filter: brightness(0.78) contrast(1.08);
+      transition: transform 0.8s ease;
+    }
+
+    .sessions-image-side:hover img {
+      transform: scale(1.03);
+    }
+
+    .sessions-image-side::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(90deg, transparent 60%, var(--black) 100%),
+                  linear-gradient(0deg, rgba(5,5,5,0.3) 0%, transparent 40%);
+    }
+
+    .sessions-text-side {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 90px 72px 90px 80px;
+      background: var(--black);
+      position: relative;
+    }
+
+    .sessions-text-side::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0;
+      width: 1px;
+      height: 100%;
+      background: linear-gradient(to bottom, transparent, rgba(245,200,0,0.2), transparent);
+    }
+
+    .sessions-text-side .section-title {
+      margin: 18px 0 28px;
+    }
+
+    .sessions-text-side p {
+      font-size: 1rem;
+      line-height: 1.8;
+      color: var(--text-muted);
+      max-width: 380px;
+      margin-bottom: 14px;
+    }
+
+    .sessions-note {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-family: var(--font-display);
+      font-size: 0.72rem;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: rgba(245,200,0,0.7);
+      margin-bottom: 44px;
+    }
+
+    .sessions-note::before {
+      content: '';
+      width: 18px;
+      height: 1px;
+      background: rgba(245,200,0,0.5);
+    }
+
+    .sessions-buttons {
+      display: flex;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    /* ─── MARQUEE 2 ─── */
+    .marquee-dark {
+      background: var(--dark2);
+      border-top: 1px solid #1c1c1c;
+      border-bottom: 1px solid #1c1c1c;
+    }
+
+    .marquee-dark .marquee-track {
+      animation-direction: reverse;
+    }
+
+    .marquee-dark .marquee-item-alt { color: var(--yellow); }
+    .marquee-dark .marquee-item-plain { color: rgba(255,255,255,0.5); }
+    .marquee-dark .marquee-dot { color: rgba(245,200,0,0.25); }
+
+    /* ─── FOOTER ─── */
+    footer {
+      background: var(--dark);
+      border-top: 1px solid var(--grey);
+      padding: 80px 64px 44px;
+    }
+
+    .footer-top {
+      display: grid;
+      grid-template-columns: 1.5fr 1fr 1fr;
+      gap: 64px;
+      max-width: 1200px;
+      margin: 0 auto 64px;
+    }
+
+    .footer-brand .nav-logo {
+      display: block;
+      font-size: 1.8rem;
+      margin-bottom: 20px;
+    }
+
+    .footer-tagline {
+      font-size: 0.9rem;
+      color: var(--text-muted);
+      line-height: 1.8;
+      max-width: 270px;
+    }
+
+    .footer-col h4 {
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: 0.72rem;
+      letter-spacing: 0.28em;
+      text-transform: uppercase;
+      color: var(--yellow);
+      margin-bottom: 24px;
+    }
+
+    .footer-links {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 13px;
+    }
+
+    .footer-links a {
+      color: var(--text-muted);
+      text-decoration: none;
+      font-size: 0.9rem;
+      transition: color 0.2s;
+    }
+
+    .footer-links a:hover { color: var(--white); }
+
+    .footer-contact p {
+      font-size: 0.88rem;
+      color: var(--text-muted);
+      margin-bottom: 9px;
+      line-height: 1.6;
+    }
+
+    .footer-contact a {
+      color: var(--yellow);
+      text-decoration: none;
+    }
+
+    .footer-bottom {
+      max-width: 1200px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-top: 30px;
+      border-top: 1px solid var(--grey);
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+
+    .footer-closing {
+      font-family: var(--font-display);
+      font-weight: 800;
+      font-size: 1rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--yellow);
+    }
+
+    .footer-copy {
+      font-size: 0.76rem;
+      color: var(--text-muted);
+    }
+
+    /* ─── ANIMATIONS ─── */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(32px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to   { opacity: 1; }
+    }
+
+    @keyframes scrollPulse {
+      0%, 100% { opacity: 1; }
+      50%       { opacity: 0.3; }
+    }
+
+    @keyframes marquee {
+      from { transform: translateX(0); }
+      to   { transform: translateX(-50%); }
+    }
+
+    /* ─── SCROLL REVEAL ─── */
+    .reveal {
+      opacity: 0;
+      transform: translateY(36px);
+      transition: opacity 0.75s ease, transform 0.75s ease;
+    }
+
+    .reveal.visible {
+      opacity: 1;
+      transform: none;
+    }
+
+    /* ─── MOBILE NAV ─── */
+    .mobile-nav {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(5,5,5,0.98);
+      z-index: 90;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 38px;
+    }
+
+    .mobile-nav.open { display: flex; }
+
+    .mobile-nav a {
+      font-family: var(--font-display);
+      font-weight: 800;
+      font-size: 2.6rem;
+      text-transform: uppercase;
+      color: var(--white);
+      text-decoration: none;
+      letter-spacing: 0.05em;
+      transition: color 0.2s;
+    }
+
+    .mobile-nav a:hover { color: var(--yellow); }
+
+    /* ─── RESPONSIVE ─── */
+    @media (max-width: 1100px) {
+      nav, nav.scrolled { padding-left: 36px; padding-right: 36px; }
+      #hero { padding: 0 36px 90px; }
+      .hero-stats { display: none; }
+      footer { padding: 60px 36px 36px; }
+      #community { padding: 120px 36px; }
+      .sessions-text-side { padding: 70px 48px; }
+    }
+
+    @media (max-width: 900px) {
+      .sessions-split { grid-template-columns: 1fr; min-height: auto; }
+      .sessions-image-side { height: 55vw; min-height: 340px; }
+      .sessions-image-side::after {
+        background: linear-gradient(0deg, var(--black) 0%, transparent 50%);
+      }
+      .sessions-text-side::before { display: none; }
+      .sessions-text-side { padding: 60px 36px; }
+      .footer-top { grid-template-columns: 1fr 1fr; }
+    }
+
+    @media (max-width: 768px) {
+      .nav-links { display: none; }
+      .hamburger { display: flex; }
+      #hero { padding: 0 24px 90px; }
+      .hero-scroll { right: 24px; }
+      #community { padding: 100px 24px; }
+      .sessions-text-side { padding: 50px 24px; }
+      footer { padding: 50px 24px 32px; }
+      .footer-top { grid-template-columns: 1fr; gap: 40px; }
+      .footer-bottom { flex-direction: column; align-items: flex-start; }
+      .bg-word-1, .bg-word-2, .bg-word-3 { font-size: clamp(4rem, 20vw, 8rem); }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- NAV -->
+  <nav id="navbar">
+    <a href="#hero" class="nav-logo">VenomFit</a>
+    <ul class="nav-links">
+      <li><a href="#hero">Home</a></li>
+      <li><a href="#community">Membership</a></li>
+      <li><a href="#sessions">Sessions</a></li>
+      <li><a href="#footer">Contact</a></li>
+      <li><a href="#sessions" class="btn-nav">Reserve Your Spot</a></li>
+    </ul>
+    <button class="hamburger" id="hamburger" aria-label="Menu">
+      <span></span><span></span><span></span>
+    </button>
+  </nav>
+
+  <!-- MOBILE NAV -->
+  <div class="mobile-nav" id="mobileNav">
+    <a href="#hero" onclick="closeMobileNav()">Home</a>
+    <a href="#community" onclick="closeMobileNav()">Membership</a>
+    <a href="#sessions" onclick="closeMobileNav()">Sessions</a>
+    <a href="#footer" onclick="closeMobileNav()">Contact</a>
+  </div>
+
+  <!-- ─── HERO ─── -->
+  <section id="hero">
+    <div class="hero-bg"></div>
+    <div class="hero-grid-lines"></div>
+
+    <div class="hero-stats">
+      <div class="stat-item">
+        <div class="stat-num">500+</div>
+        <div class="stat-label">Active Members</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-num">12</div>
+        <div class="stat-label">Expert Coaches</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-num">98%</div>
+        <div class="stat-label">Satisfaction</div>
+      </div>
+    </div>
+
+    <div class="hero-content">
+      <div class="hero-tag">Train with intent</div>
+      <h1 class="hero-headline">
+        Unleash<br>
+        Your<br>
+        <span>Inner Beast</span>
+      </h1>
+      <p class="hero-sub">More than a gym — a training environment built for discipline, strength, and results. Whether you're starting out or pushing elite performance, you train here with intent.</p>
+      <div class="hero-buttons">
+        <a href="#community" class="btn-primary">Join Now</a>
+        <a href="#sessions" class="btn-secondary">Book a Session</a>
+      </div>
+    </div>
+
+    <div class="hero-scroll">
+      <span class="scroll-label">Scroll</span>
+      <div class="scroll-line"></div>
+    </div>
+  </section>
+
+  <!-- MARQUEE 1 -->
+  <div class="marquee-wrap" aria-hidden="true">
+    <div class="marquee-track">
+      <span class="marquee-item">Discipline</span><span class="marquee-item marquee-dot">—</span>
+      <span class="marquee-item">Strength</span><span class="marquee-item marquee-dot">—</span>
+      <span class="marquee-item">Results</span><span class="marquee-item marquee-dot">—</span>
+      <span class="marquee-item">Consistency</span><span class="marquee-item marquee-dot">—</span>
+      <span class="marquee-item">Elite Performance</span><span class="marquee-item marquee-dot">—</span>
+      <span class="marquee-item">Patience</span><span class="marquee-item marquee-dot">—</span>
+      <span class="marquee-item">Discipline</span><span class="marquee-item marquee-dot">—</span>
+      <span class="marquee-item">Strength</span><span class="marquee-item marquee-dot">—</span>
+      <span class="marquee-item">Results</span><span class="marquee-item marquee-dot">—</span>
+      <span class="marquee-item">Consistency</span><span class="marquee-item marquee-dot">—</span>
+      <span class="marquee-item">Elite Performance</span><span class="marquee-item marquee-dot">—</span>
+      <span class="marquee-item">Patience</span><span class="marquee-item marquee-dot">—</span>
+    </div>
+  </div>
+
+  <!-- ─── COMMUNITY ─── -->
+  <section id="community">
+    <!-- Large ghosted background words -->
+    <div class="community-bg-words" aria-hidden="true">
+      <div class="bg-word bg-word-1">Consistency</div>
+      <div class="bg-word bg-word-2">Discipline</div>
+      <div class="bg-word bg-word-3">Patience</div>
+    </div>
+
+    <div class="community-inner reveal">
+      <div class="section-eyebrow">Join the Movement</div>
+      <h2 class="section-title">Join the <span class="outline">Community</span></h2>
+      <div class="community-rule"></div>
+      <p class="community-body">
+        Training alone builds discipline.<br>
+        <strong>Training together builds consistency.</strong>
+      </p>
+      <p class="community-body">
+        At every level beginner or advanced this environment holds you to a standard. The people around you push harder. The coaches expect more. You rise to meet it, session after session, until it becomes who you are.
+      </p>
+      <div class="community-cta">
+        <a href="#" class="btn-primary">Become a Member</a>
+      </div>
+    </div>
+  </section>
+
+  <div class="divider"></div>
+
+  <!-- ─── SESSIONS ─── -->
+  <section id="sessions">
+    <div class="sessions-split">
+
+      <!-- Image side -->
+      <div class="sessions-image-side">
+        <img src="images/sessions.jpg" alt="Athlete preparing for a deadlift at VenomFit" loading="lazy" />
+      </div>
+
+      <!-- Text side -->
+      <div class="sessions-text-side reveal">
+        <div class="section-eyebrow">Train With Purpose</div>
+        <h2 class="section-title">Book a<br><span class="outline">Training</span><br>Session</h2>
+        <p>Every session is built around your goals not a generic template. Whether you're here to build strength, strip body fat, or simply move better, the programme is tailored and the coaching is intentional.</p>
+        <div class="sessions-note">Sessions are limited to maintain quality coaching</div>
+        <div class="sessions-buttons">
+          <a href="#" class="btn-primary">Book Now</a>
+          <a href="#" class="btn-secondary">View Available Slots</a>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- MARQUEE 2 -->
+  <div class="marquee-wrap marquee-dark" aria-hidden="true">
+    <div class="marquee-track">
+      <span class="marquee-item marquee-item-alt">No Shortcuts</span>
+      <span class="marquee-item marquee-dot">—</span>
+      <span class="marquee-item marquee-item-plain">Just Consistent Work</span>
+      <span class="marquee-item marquee-dot">—</span>
+      <span class="marquee-item marquee-item-alt">Train With Intent</span>
+      <span class="marquee-item marquee-dot">—</span>
+      <span class="marquee-item marquee-item-plain">Earn It Every Day</span>
+      <span class="marquee-item marquee-dot">—</span>
+      <span class="marquee-item marquee-item-alt">No Shortcuts</span>
+      <span class="marquee-item marquee-dot">—</span>
+      <span class="marquee-item marquee-item-plain">Just Consistent Work</span>
+      <span class="marquee-item marquee-dot">—</span>
+      <span class="marquee-item marquee-item-alt">Train With Intent</span>
+      <span class="marquee-item marquee-dot">—</span>
+      <span class="marquee-item marquee-item-plain">Earn It Every Day</span>
+      <span class="marquee-item marquee-dot">—</span>
+    </div>
+  </div>
+
+  <!-- ─── FOOTER ─── -->
+  <footer id="footer">
+    <div class="footer-top">
+      <div class="footer-brand">
+        <a href="#hero" class="nav-logo">VenomFit</a>
+        <p class="footer-tagline">Built for discipline.<br>Designed for results.<br><br>A training environment where every session counts.</p>
+      </div>
+      <div class="footer-col">
+        <h4>Navigate</h4>
+        <ul class="footer-links">
+          <li><a href="#hero">Home</a></li>
+          <li><a href="#community">Membership</a></li>
+          <li><a href="#sessions">Book Session</a></li>
+          <li><a href="#footer">Contact</a></li>
+        </ul>
+      </div>
+      <div class="footer-col footer-contact">
+        <h4>Contact</h4>
+        <p>Email: <a href="mailto:support@venomfit.co.za">support@venomfit.co.za</a></p>
+        <p>Location: South Africa</p>
+        <p style="margin-top: 22px; font-size: 0.76rem; color: #3a3a3a;">Mon - Sat: 05:00 - 21:00<br>Sunday: 07:00 – 14:00</p>
+      </div>
+    </div>
+
+    <div class="footer-bottom">
+      <div class="footer-closing">No shortcuts. Just consistent work.</div>
+      <div class="footer-copy">© 2026 VenomFit. All rights reserved.</div>
+    </div>
+  </footer>
+
+  <script>
+    const navbar = document.getElementById('navbar');
+    window.addEventListener('scroll', () => {
+      navbar.classList.toggle('scrolled', window.scrollY > 60);
+    });
+
+    const hamburger = document.getElementById('hamburger');
+    const mobileNav = document.getElementById('mobileNav');
+    hamburger.addEventListener('click', () => mobileNav.classList.toggle('open'));
+    function closeMobileNav() { mobileNav.classList.remove('open'); }
+
+    const reveals = document.querySelectorAll('.reveal');
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(e => {
+        if (e.isIntersecting) { e.target.classList.add('visible'); observer.unobserve(e.target); }
+      });
+    }, { threshold: 0.1 });
+    reveals.forEach(r => observer.observe(r));
+  </script>
+
+</body>
+</html>
